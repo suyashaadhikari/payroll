@@ -1,0 +1,242 @@
+﻿
+
+<style>
+
+
+    .green-side {
+        background-color: #045258;
+        color: white;
+        height: 117vh;
+    }
+
+    .white-side {
+        background-color: white;
+        color: black;
+        height: 100%;
+    }
+
+</style>
+
+
+
+
+
+<div class=" row g-0">
+
+   
+    <div class="col-md-12 white-side ">
+
+        <div class=" form-container mt-5  p-5 shadow rounded w-100" style="max-width: 700px; margin:80px;">
+
+
+            <div class="mb-3">
+                <label for="formGroupExampleInput" class="form-label">User Name</label>
+                <input type="text" class="form-control name" placeholder="Enter UserName">
+            </div>
+
+            <div class="mb-3">
+                <label for="formGroupExampleInput2" class="form-label">Full Name</label>
+                <input type="text" class="form-control fullname" placeholder="Enter FullName">
+            </div>
+
+            <div class="mb-3">
+                <label for="formGroupExampleInput1" class="form-label">Email</label>
+                <input type="email" class="form-control email" placeholder="Enter Email">
+            </div>
+
+            <div class="mb-3">
+                <label for="formGroupExampleInput6" class="form-label">Renew date</label>
+                <input type="date" class="form-control date" placeholder="Enter the date">
+            </div>
+
+
+            <div class="mb-3">
+                <label for="formGroupExampleInput3" class="form-label">Password</label>
+                <input type="password" class="form-control password" placeholder="Enter Password">
+            </div>
+
+            <div class="mb-3">
+                <label for="formGroupExampleInput3" class="form-label">Mobile number</label>
+                <input type="text" class="form-control number" placeholder="Enter Phone number">
+            </div>
+            <input type="hidden" id="hdn">
+            <button type="button" style="width:100%; background-color:#05464B; color:white;" class="btn mt-2 savedata">Add User</button>
+
+        </div>
+    </div>
+
+</div>
+
+@section scripts{
+
+    <script>
+
+           $(document).ready(function(){
+
+                  var params = new URLSearchParams(window.location.search);
+                  var id = params.get('id'); // get id value
+                  $('#hdn').val(id);
+
+
+                     if (id){
+
+                          $.ajax({
+                         method: "GET",
+                         contentType: "application/json; charset=utf-8",
+                          url: '@Url.Action("edit_req", "Users")?ID=' + id,
+                         success: function (mno) {
+
+                             if (mno.success==true){
+
+                                           var x = mno.data.userName;
+                                           var y = mno.data.fullName;
+                                           var z = mno.data.mobileNumber;
+                                           var a = mno.data.email;
+                                           var p=mno.data.password;
+                                           var b = mno.data.validto;
+
+                                           var dateObj = new Date(b);
+
+                                            // Format as YYYY-MM-DD
+                                           var formattedDate = dateObj.toISOString().split('T')[0];
+
+                                           $('.name').val(x);
+                                           $('.fullname').val(y);
+                                           $('.email').val(a);
+                                           $('.date').val(formattedDate);
+                                           $('.number').val(z);
+                                           $('.password').val(p);
+
+
+
+                             }else{
+
+                               Swal.fire({
+                               icon: "error",
+                               title: "Oops...",
+                               text: 'the data was not found',
+                                 });
+                             }
+                         },
+                         error: function () {
+
+                         }
+                     });
+                  }
+
+
+
+           });
+
+
+
+           $(document).on('click','.savedata',function(){
+
+               var ID=$('#hdn').val();
+               var filled_data={
+               username: $('.name').val(),
+               fullname:$('.fullname').val(),
+               password:$('.password').val(),
+               Renew_Date:$('.date').val(),
+               Mobile_number:$('.number').val(),
+               email:$('.email').val(),
+           };
+
+           if(filled_data.username==''){
+               Swal.fire({
+                         icon: "error",
+                         title: "Oops...",
+                         text: "please add username",
+
+                       });
+           }else if(filled_data.fullname==''){
+
+               Swal.fire({
+                         icon: "error",
+                         title: "Oops...",
+                         text: "please add fullname",
+
+                       });
+
+           }else if(filled_data.email==''){
+
+               Swal.fire({
+                         icon: "error",
+                         title: "Oops...",
+                         text: "please add email",
+
+                       });
+
+           }else if(filled_data.Renew_Date==''){
+
+               Swal.fire({
+                         icon: "error",
+                         title: "Oops...",
+                         text: "please add renew_date",
+
+                       });
+
+           }else if (filled_data.Mobile_number==''){
+
+               Swal.fire({
+                         icon: "error",
+                         title: "Oops...",
+                         text: "please add mobile number",
+
+                       });
+
+           }else if(filled_data.password==''){
+
+               Swal.fire({
+                         icon: "error",
+                         title: "Oops...",
+                         text: "please add password",
+
+                       });
+
+           }else{
+
+               $.ajax({
+                     method:"GET",
+                     contentType:"application/json; charset-utf-8",
+                                                     url:'@Url.Action("add_user", "Users")?id='+ID+ '&username='+filled_data.username+
+                                                  '&fullname='+filled_data.fullname+'&password='+filled_data.password+
+                                                     '&email='+filled_data.email+'&validdate='+filled_data.Renew_Date+'&number='+filled_data.Mobile_number
+                          ,success:function(abc){
+
+
+                              Swal.fire({
+                                          title: abc.message,
+                                          icon: "success",
+                                          draggable: true
+                                         });
+
+                              clear();
+
+
+                          },
+                          error:function(){}
+               });
+           }
+
+        });
+
+
+        function clear(){
+              $('.name').val('');
+              $('.fullname').val('');
+              $('.password').val('');
+              $('.date').val('');
+              $('.number').val('');
+              $('.email').val('');
+        }
+
+
+
+    </script>
+
+
+}
+
+
+

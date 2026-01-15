@@ -1,0 +1,35 @@
+﻿@model IEnumerable<BroadwayIntroduction.Models.Bird>;
+
+
+
+<input type="text" /> <br />
+<input type="text" class="form-control" />
+
+<button type="button">Save</button> <br />
+<button type="button" class="btn btn-primary">Save</button>
+
+
+<div class="card">
+    <div class="card-body">
+        <table class="table table-hover table-striped">
+            <thead>
+                <tr>
+                    <td>Bird Name</td>
+                    <td>Bird Color</td>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (Bird bd in Model)
+                {
+                    <tr>
+                        <td>@bd.BirdName</td>
+                        <td>@bd.BirdColor</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+

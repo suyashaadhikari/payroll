@@ -1,0 +1,248 @@
+﻿@* No model needed, data loaded by AJAX *@
+
+<div class="row justify-content-center mt-4 mb-3">
+    <div class="col-md-6">
+        <div class="card text-center shadow">
+            <div class="card-body">
+                <h1 class="card-title">DeductionHead Group</h1>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <label>DeductionHead Name</label><br />
+                        <input type="text" class="form-control txtSearchName" />
+                    </div>
+                    <div class="col-md-3">
+                        <label>DeductionHead Code</label><br />
+                        <input type="text" class="form-control txtSearchCode" />
+                    </div>
+                    <div class="col-md-3">
+                        <br />
+                        <button type="button" class="btn btn-primary btnSearch">Search</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-2">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body" style="overflow:auto;">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>SN</th>
+                            <th>Deduction Head ID</th>
+                            <th>Name</th>
+                            <th>Code</th>
+                            <th>Order Key</th>
+                            <th>Is Active</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="main-data"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <label>Deduction Head Name</label><br />
+                        <input type="text" class="form-control txtDeductionHeadName" />
+                    </div>
+                    <div class="col-md-12 mt-3">
+                        <label>Deduction Head Code</label><br />
+                        <input type="text" class="form-control txtDeductionHeadCode" />
+                    </div>
+                    <div class="col-md-12 mt-3">
+                        <label>Order Key</label><br />
+                        <input type="number" class="form-control txtOrderKey" />
+                    </div>
+                    <div class="col-md-12 mt-3">
+                        <button type="button" class="btn btn-success btnSave">Save</button>
+                        <button type="button" id="btnCancel" class="btn btn-danger">Cancel</button>
+                        <input type="hidden" value="0" class="hdnId" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            loadData();
+        });
+
+        $(document).on('click', '.btnSearch', function () {
+            loadData();
+        });
+
+        $(document).on('click', '#btnCancel', function () {
+            if (confirm('Are you sure to cancel?')) clearForm();
+        });
+
+               $(document).on('click', '.btnSave', function () {
+            var deductionHeadName = $('.txtDeductionHeadName').val().trim();
+            var deductionHeadCode = $('.txtDeductionHeadCode').val().trim();
+            var orderKey = $('.txtOrderKey').val().trim();
+
+            if (deductionHeadName === "") {
+                toastr.error("Please enter Deduction Head Name.");
+                return;
+            }
+
+            if (deductionHeadCode === "") {
+                toastr.error("Please enter Deduction Head Code.");
+                return;
+            }
+
+            if (orderKey === "" || isNaN(orderKey)) {
+                toastr.error("Please enter a valid Order Key (number).");
+                return;
+            }
+
+            var data = {
+                id: $('.hdnId').val(),
+                deductionHeadName: deductionHeadName,
+                deductionHeadCode: deductionHeadCode,
+                orderKey: orderKey
+            };
+
+            $.ajax({
+                method: 'GET',
+                url: '@Url.Action("Create", "DeductionHead")',
+                data: data,
+                success: function (res) {
+                    if (res.success) {
+                        toastr.success(res.message);
+                        clearForm();
+                        loadData();
+                    } else {
+                        toastr.error(res.message);
+                    }
+                },
+                  beforeSend: function () {
+                       // $.blockUI();
+                    },
+                    complete: function () {
+                        //$.unblockUI();
+                    }
+            });
+        });
+
+
+        function clearForm() {
+            $('.txtDeductionHeadName').val('');
+            $('.txtDeductionHeadCode').val('');
+            $('.txtOrderKey').val('');
+            $('.hdnId').val('0');
+        }
+
+        function loadData() {
+            var filters = {
+                name: $('.txtSearchName').val(),
+                code: $('.txtSearchCode').val()
+            };
+
+            $.ajax({
+                method: 'GET',
+                url: '@Url.Action("GetActiveDeductionHeads", "DeductionHead")',
+                data: filters,
+                success: function (data) {
+                    var html = '';
+                    $.each(data, function (i, item) {
+                        html += '<tr>';
+                        html += '<td>' + (i + 1) + '</td>';
+                        html += '<td>' + item.deductionHeadId + '</td>';
+                        html += '<td>' + item.deductionHeadName + '</td>';
+                        html += '<td>' + item.deductionHeadCode + '</td>';
+                        html += '<td>' + item.orderKey + '</td>';
+                        html += '<td>' + (item.isActive ? "true" : "false") + '</td>';
+                        html += '<td>' +
+                            '<button class="btn btn-secondary btn-sm btnEdit" data-id="' + item.deductionHeadId + '">Edit</button> ' +
+                            '<button class="btn btn-danger btn-sm btnDelete" data-id="' + item.deductionHeadId + '">Delete</button>' +
+                            '</td>';
+                        html += '</tr>';
+                    });
+
+                    $('.main-data').html(html);
+                },  beforeSend: function () {
+                       // $.blockUI();
+                    },
+                    complete: function () {
+                        //$.unblockUI();
+                    }
+            });
+        }
+
+        $(document).on('click', '.btnEdit', function () {
+            var id = $(this).data('id');
+            $.ajax({
+                method: 'GET',
+                url: '@Url.Action("GetItemById", "DeductionHead")',
+                data: { id: id },
+                success: function (res) {
+                    if (res.success) {
+                        $('.txtDeductionHeadName').val(res.data.deductionHeadName);
+                        $('.txtDeductionHeadCode').val(res.data.deductionHeadCode);
+                        $('.txtOrderKey').val(res.data.orderKey);
+                        $('.hdnId').val(res.data.deductionHeadId);
+                    } else {
+                        toastr.error(res.message);
+                    }
+                },
+                  beforeSend: function () {
+                       // $.blockUI();
+                    },
+                    complete: function () {
+                       // $.unblockUI();
+                    }
+            });
+        });
+
+        $(document).on('click', '.btnDelete', function () {
+            if (!confirm("Are you sure you want to delete this item?")) return;
+
+            var id = $(this).data('id');
+            $.ajax({
+                method: 'GET',
+                url: '@Url.Action("DeleteDeductionHead", "DeductionHead")',
+                data: { id: id },
+                success: function (res) {
+                    if (res.success) {
+                        toastr.success(res.message);
+                        loadData();
+                    } else {
+                        toastr.error(res.message);
+                    }
+
+                },
+                  beforeSend: function () {
+                        //$.blockUI();
+                    },
+                    complete: function () {
+                        //$.unblockUI();
+                    }
+            });
+        });
+    </script>
+}

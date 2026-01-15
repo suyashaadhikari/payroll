@@ -1,0 +1,249 @@
+﻿@* @model IEnumerable<BroadwayIntroduction.Models.UserGroup>
+ *@
+
+ <div class="row">
+     <div class="col-md-8">
+         <div class="card">
+             <div class="card-body">
+                 <div class="row">
+                     <div class="col-md-3">
+                         <label>User Group Name</label><br />
+                         <input type="text" class="form-control txtSearchUserGroupName"/>
+                     </div>
+                     <div class="col-md-3">
+                         <label>User Group Code</label><br />
+                         <input type="text" class="form-control txtSearchUserGroupCode"/>
+                     </div>
+                    <div class="col-md-3">
+                        <br />
+                        <button type="button" class="btn btn-primary btnSearch">
+                            <i class="fa fa-search"></i> Search  
+                        </button>
+                    </div>
+                 </div>
+             </div>
+         </div>
+     </div>
+ </div>
+
+
+<div class="row mt-2">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body" style="overflow:auto;">
+                <table class="table table-hover tblSetup">
+                    <thead>
+                        <tr>
+                            <th>SN</th>
+                            <th>User Group ID</th>
+                            <th>User Group Name</th>
+                            <th>User Group Code</th>
+                            <th>Is Active</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="main-data">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <label>User Group Name</label><br />
+                        <input type="text" class="form-control txtUserGroupName" />
+                    </div>
+                    <div class="col-md-12 mt-3">
+                        <label>User Group Code</label><br />
+                        <input type="text" class="form-control txtUserGroupCode" />
+                    </div>
+                    <div class="col-md-12 mt-3">
+                        <button type="button" class="btn btn-success btnSave"><i class="fa fa-save"></i> Save</button>
+                        <button type="button" id="btnCancel" class="btn btn-danger"><i class="fa fa-times"></i> Cancel</button>
+                        <input type="hidden" value="0" class="hdnId" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+@section Scripts {
+    <script>
+
+        $(document).ready(function () {
+            loadData();
+        });
+
+
+
+
+        $(document).on('click', '#btnCancel', function () {
+            var ok = confirm('Are you sure to cancel the form??');
+            if (ok == true) {
+                clearForm();
+            }
+        })
+
+        $(document).on('click', '.btnSave', function () {
+            var xyz = {
+                groupName: $('.txtUserGroupName').val(),
+                groupCode: $('.txtUserGroupCode').val(),
+                id: $('.hdnId').val()
+            };
+
+
+            if (xyz.groupName == '') {
+                toastr["error"]("Enter User Group Name to Proceed!", "ERROR")
+            } else if (xyz.groupCode == '') {
+                toastr["error"]("Enter User Group Code to Proceed!", "ERROR")
+            } else {
+                $.ajax({
+                    methodType: 'post',
+                    contentType: 'application/json; charset=utf-8',
+                    url: '@Url.Action("Create", "UserGroup")',
+                    data: JSON.stringify(xyz),
+                    success: function (abc) {
+                        toastr["success"](abc.message, "OK")
+                        clearForm();
+                        loadData();
+                    },
+                    error: function () {
+                        debugger;
+                    },
+                    beforeSend: function () {
+                        //$.blockUI();
+                    },
+                    complete: function () {
+                        //$.unblockUI();
+                    }
+                })
+
+
+
+
+            }
+        })
+
+        function clearForm() {
+            $('.txtUserGroupName').val('');
+            $('.txtUserGroupCode').val('');
+            $('.hdnId').val('0');
+        }
+
+
+        function loadData() {
+            var xyz = {
+                groupName: $('.txtSearchUserGroupName').val(),
+                groupCode: $('.txtSearchUserGroupCode').val(),
+            };
+            $.ajax({
+                method: 'get',
+                contentType: 'application/json; charset=utf-8',
+                url: '@Url.Action("GetActiveUserGroups", "UserGroup")?groupName='+xyz.groupName +'&groupCode=' + xyz.groupCode,
+                success: function (abc) {
+                    var htmls = '';
+                    $.each(abc, function (index, item) {
+                        htmls += '<tr>';
+                        htmls += '<td>' + (index + 1) + '</td>';
+                        htmls += '<td>' + item.userGroupID + '</td>';
+                        htmls += '<td>' + item.userGroupName + '</td>';
+                        htmls += '<td>' + item.userGroupCode + '</td>';
+                        htmls += '<td>' + item.isActive + '</td>';
+                        htmls += '<td><button style="margin-right:5px;" class="btn btn-secondary btn-sm btnEdit" data-key="' + item.userGroupID + '"><i class="fa fa-edit"></i>EDIT</button><button class="btn btn-danger btn-sm btnDelete" data-key="' + item.userGroupID + '"><i class="fa fa-trash"></i>DELETE</button></td>';
+                        htmls += '</tr>';
+                    });
+
+                    $('.main-data').html(htmls);
+                   
+                    new DataTable('.tblSetup', {
+                        layout: {
+                            topStart: {
+                                buttons: ['copy', 'csv', 'excel', 'pdf', 'print']
+                            }
+                        }
+                    });
+                },
+                beforeSend: function () {
+                    //$.blockUI(); 
+                },
+                complete: function () {
+                    //$.unblockUI();
+                }
+            });
+        }
+
+
+
+        $(document).on('click', '.btnEdit', function () {
+            var key = $(this).data('key');
+            $.ajax({
+                methodType: 'get',
+                content: '',
+                url: '@Url.Action("GetItemById", "UserGroup")?id=' + key,
+                success: function (abc) {
+                    if (abc.success == true) {
+                        $('.txtUserGroupName').val(abc.data.userGroupName);
+                        $('.txtUserGroupCode').val(abc.data.userGroupCode);
+                        $('.hdnId').val(abc.data.userGroupID);
+
+                    } else {
+                        toastr["error"](abc.message, "ERROR")
+                    }
+                },
+                error: function () {
+
+                },
+                beforeSend: function () {
+                    //$.blockUI();
+                },
+                complete: function () {
+                    //$.unblockUI();
+                }
+
+
+            });
+        })
+
+        $(document).on('click', '.btnDelete', function () {
+            var ok = confirm('Are you sure to delete data?');
+            if (ok == true) {
+                var key = $(this).data('key');
+
+                $.ajax({
+                    methodType: 'get',
+                    content: 'application/json; charset=utf-8',
+                    url: '@Url.Action("DeleteUserGroup", "UserGroup")?id=' + key,
+                    success: function (abc) {
+                        if (abc.success) {
+                            toastr["success"](abc.message, "OK")
+                            loadData();
+                        } else {
+                            toastr["error"](abc.message, "ERROR")
+                        }
+                    },
+                    error: function () {
+
+                    },
+                    beforeSend: function () {
+                        //$.blockUI();
+                    },
+                    complete: function () {
+                        //$.unblockUI();
+                    }
+                });
+            }
+        });
+
+        $(document).on('click', '.btnSearch', function () {
+            loadData();
+        });
+
+
+    </script>
+}
